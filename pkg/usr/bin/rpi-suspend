@@ -1776,6 +1776,14 @@ def run_lid_daemon():
                         cfg = load_config()
                         if ev_val == 1:  # LID CLOSED
                             internal_conns, external_conns = get_drm_connectors(cfg)
+                            backend, _ = resolve_suspend_backend(cfg)
+                            if backend == "s2ram" and not external_conns and cfg.get("CLAMSHELL_SUSPEND_UNDOCKED", True):
+                                # Undocked lid close under native S2RAM: systemd-logind triggers
+                                # hardware S2RAM immediately (cutting all USB/panel power cleanly).
+                                # Skip manual USB port power-cuts here to prevent racing dwc2
+                                # disconnects against kernel dpm_suspend().
+                                log("Lid closed (undocked, S2RAM active) -> deferring cleanly to hardware S2RAM")
+                                continue
                             if cfg.get("CLAMSHELL_ENABLE", True):
                                 log(f"Lid closed -> turning off internal hardware panel & keyboard ({internal_conns})")
                                 in_clamshell = True
