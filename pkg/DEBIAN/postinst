@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 
-# Remove obsolete Raspberry Pi OS nosuspend drop-in and legacy rpi-fake-sleep drop-ins
+# Remove obsolete Raspberry Pi OS nosuspend drop-in and legacy sleep.conf drop-ins
 rm -f /etc/systemd/sleep.conf.d/nosuspend.conf 2>/dev/null || true
+rm -f /etc/systemd/sleep.conf.d/99-rpi-suspend.conf 2>/dev/null || true
 rm -f /etc/systemd/logind.conf.d/10-rpi-fake-sleep.conf 2>/dev/null || true
 rm -f /etc/systemd/sleep.conf.d/99-rpi-fake-sleep.conf 2>/dev/null || true
 rm -f /etc/systemd/system/systemd-suspend.service.d/10-rpi-fake-sleep.conf 2>/dev/null || true
@@ -17,11 +18,11 @@ fi
 
 systemctl daemon-reload 2>/dev/null || true
 systemctl enable rpi-suspend-enable.service 2>/dev/null || true
-systemctl start rpi-suspend-enable.service 2>/dev/null || true
+systemctl restart rpi-suspend-enable.service 2>/dev/null || true
 systemctl enable rpi-suspend-lid.service 2>/dev/null || true
 systemctl restart rpi-suspend-lid.service 2>/dev/null || true
 
 systemctl try-reload-or-restart systemd-logind.service 2>/dev/null || true
 
-echo "[rpi-suspend] Universal Raspberry Pi userspace suspend manager installed successfully."
+echo "[rpi-suspend] Universal Raspberry Pi suspend manager (S2RAM + userspace) installed successfully."
 exit 0
